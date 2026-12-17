@@ -16779,7 +16779,12 @@ void CompilerGLSL::emit_instruction(const Instruction &instruction)
 
 	case OpDemoteToHelperInvocationEXT:
 		if (!options.vulkan_semantics)
-			SPIRV_CROSS_THROW("GL_EXT_demote_to_helper_invocation is only supported in Vulkan GLSL.");
+		{
+			// OpenGL has no demote. Emit discard, which ends the invocation instead of leaving it as a helper.
+			// Derivatives in the same quad can differ after a discard. See docs/DECISIONS.md (D26).
+			statement("discard;");
+			break;
+		}
 		require_extension_internal("GL_EXT_demote_to_helper_invocation");
 		statement(backend.demote_literal, ";");
 		break;
